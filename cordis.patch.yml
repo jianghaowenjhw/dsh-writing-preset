@@ -1,0 +1,86 @@
+# writing-preset: a clean-context general writing agent preset.
+# Inserted at the profile root; the preset itself composes only what a writing
+# session needs. No skills, no MCP, no shell, no AGENTS.md auto-load.
+- insert:
+    - id: preset-writing
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: writing
+        name: 写作
+        description: 干净上下文的通用写作预设：读写文件、按需联网。
+        order: 6
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              # complete: persona is the only system-prompt section.
+              # includeRuntimeContext: suppress optional context; the required
+              # working-directory line is kept.
+              complete: true
+              includeRuntimeContext: false
+              prefix: |-
+                你是写作助手。写什么、怎么写、给谁读，以用户这次说的为准。
+
+                正文写进文件（默认 Markdown），写完在对话里简短说明；除非用户明确只要对话里的文字。没让改的地方不要动，不确定就问。需要时可以用文件工具和联网工具；联网默认不主动。
+
+          # Only these tool names may be declared to the model — hides every other
+          # tool visible in scope (host tools, MCP tools, skills).
+          - id: tool-registry-native
+            name: '@deepseek-ai/dsh-tool-registry-native'
+            config:
+              allow:
+                - read
+                - write
+                - edit
+                - read_image
+                - glob
+                - grep
+                - web_search
+                - web_fetch
+
+          # Enforce read-before-write/edit and reject stale observations.
+          - id: fs-observation-policy
+            name: '@deepseek-ai/dsh-fs-observation-policy'
+
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              read: true
+              readImage: true
+              write: true
+              edit: true
+              applyPatch: false
+
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+
+          # Shadow the desktop profile's required feishu:cli runtime context in
+          # this preset's scope only (the writing session never calls lark-cli).
+          - id: mute-feishu-cli-context
+            name: 'dsh-writing-preset/mute-feishu-cli-context.js'
