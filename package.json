@@ -1,6 +1,6 @@
 {
   "name": "dsh-writing-preset",
-  "version": "1.0.0",
+  "version": "0.3.0-rc.4.0",
   "private": true,
   "type": "module",
   "description": "A clean-context writing agent preset for DeepSeek Harness",
@@ -21,7 +21,7 @@
     "writing"
   ],
   "engines": {
-    "dsh": "0.3.0-rc.3"
+    "dsh": "0.3.0-rc.4"
   },
   "exports": {
     "./mute-feishu-cli-context.js": "./mute-feishu-cli-context.js"
