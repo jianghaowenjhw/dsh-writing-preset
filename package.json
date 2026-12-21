@@ -1,9 +1,9 @@
 {
   "name": "dsh-writing-preset",
-  "version": "0.3.0-rc.4.0",
+  "version": "0.3.0-rc.4.1",
   "private": true,
   "type": "module",
-  "description": "A clean-context writing agent preset for DeepSeek Harness",
+  "description": "A clean-context general writing agent preset for DeepSeek Harness with subagent collaboration",
   "license": "MIT",
   "author": "jianghaowenjhw",
   "repository": {
@@ -24,7 +24,7 @@
     "dsh": "0.3.0-rc.4"
   },
   "exports": {
-    "./mute-feishu-cli-context.js": "./mute-feishu-cli-context.js"
+    "./context-policy.js": "./context-policy.js"
   },
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
 }

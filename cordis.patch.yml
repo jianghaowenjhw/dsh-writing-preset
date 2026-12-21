@@ -1,30 +1,37 @@
 # writing-preset: a clean-context general writing agent preset.
 # Inserted at the profile root; the preset itself composes only what a writing
 # session needs. No skills, no MCP, no shell, no AGENTS.md auto-load.
+# Delegation mirrors the rc.4 standard preset's spawn/fork tools, without
+# workflow tools or preset selection. The four Team task tools are mounted once
+# by the Host (dsh-base); this preset only allows them while Team mode is on.
 - insert:
     - id: preset-writing
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: writing
         name: 写作
-        description: 干净上下文的通用写作预设：读写文件、按需联网。
+        description: 干净上下文的通用写作预设：读写文件、按需联网，可委派子智能体协作。
         order: 6
         plugins:
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
               # complete: persona is the only system-prompt section.
-              # includeRuntimeContext: suppress optional context; the required
-              # working-directory line is kept.
+              # includeRuntimeContext: suppress optional context; required
+              # context (such as working directory and subagent identity) stays.
               complete: true
               includeRuntimeContext: false
               prefix: |-
-                你是写作助手。写什么、怎么写、给谁读，以用户这次说的为准。
+                你将接到的任务与写作有关。具体做什么、怎么做、如何交付，以用户的要求为准。
 
-                正文写进文件（默认 Markdown），写完在对话里简短说明；除非用户明确只要对话里的文字。没让改的地方不要动，不确定就问。需要时可以用文件工具和联网工具；联网默认不主动。
+                需要交付独立文档时，默认写入文件（Markdown），完成后在对话中简短说明。没让改的地方不要动，不确定就问。联网默认不主动。
+
+                委派子智能体时，明确任务、交付要求、是否写入文件及写入位置，避免并发修改同一文件。子智能体只有在委派者明确授权并指定写入位置时才写文件，否则直接返回结果。
 
           # Only these tool names may be declared to the model — hides every other
-          # tool visible in scope (host tools, MCP tools, skills).
+          # tool visible in scope (host tools, MCP tools, skills). The first
+          # eight are the writing tools; the rest are the delegation/control
+          # tools mounted below plus the Host-mounted Team task tools.
           - id: tool-registry-native
             name: '@deepseek-ai/dsh-tool-registry-native'
             config:
@@ -37,6 +44,16 @@
                 - grep
                 - web_search
                 - web_fetch
+                - subagent
+                - subagent_fork
+                - list_subagent_models
+                - list_agents
+                - send_message
+                - wait_agent
+                - team_task_create
+                - team_task_list
+                - team_task_get
+                - team_task_update
 
           # Enforce read-before-write/edit and reject stale observations.
           - id: fs-observation-policy
@@ -80,7 +97,36 @@
                   headChars: 4096
                   tailChars: 1024
 
-          # Shadow the desktop profile's required feishu:cli runtime context in
-          # this preset's scope only (the writing session never calls lark-cli).
-          - id: mute-feishu-cli-context
-            name: 'dsh-writing-preset/mute-feishu-cli-context.js'
+          # Delegation from rc.4 standard: no interrupt_agent, spawn exposes
+          # model selection/discovery, fork stays plain. No agentPreset or
+          # allowedAgentPresets, so children stay on the parent's preset and the
+          # model cannot pick another preset. No workflow or team tool mount here.
+          - id: delegation
+            name: cordis:group
+            group: true
+            config:
+              - id: tool-subagent-control
+                name: '@deepseek-ai/dsh-tool-subagent-control'
+                config:
+                  interrupt: false
+              - id: tool-subagent
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: subagent
+                  modelSelection: true
+                  modelDiscovery: true
+              - id: tool-subagent-fork
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: fork
+                  toolName: subagent_fork
+
+          # Preset-scoped context policy: required empty shadows for connector
+          # CLIs (feishu/wecom/dingtalk/tencent-meeting and later *:cli) plus
+          # timeline state/maintenance, filters timeline-priority notices, loads
+          # local WRITING.md (<= 64 KiB) as writing:project, and adds
+          # writing:guidance reminders for Team mode, child role, and exhausted
+          # delegation depth. It does not override subagent:identity.
+          - id: context-policy
+            name: 'dsh-writing-preset/context-policy.js'
