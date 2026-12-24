@@ -2,7 +2,7 @@
 
 DeepSeek Harness（DSH）的「写作」预设：干净上下文的通用写作，直接写文件，可按需委派子智能体协作。
 
-- 当前版本：**0.3.0-rc.5.0**（尚未发布）
+- 当前版本：[**0.3.0-rc.5.0**](https://github.com/jianghaowenjhw/dsh-writing-preset/releases/tag/v0.3.0-rc.5.0)
 - 兼容范围：**DSH 0.3.0-rc.3 至 0.3.0 正式版**（含两端），不含 0.3.1 的预发布版或更高版本。
 - 版本约定：插件版本以本次对照的 DSH 版本为基准，尾部 `.N` 是插件修订号。安装时以 [package.json](package.json) 的 `engines.dsh` 为准，不要求版本号一一对应。
 - 许可：[MIT](LICENSE)
