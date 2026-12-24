@@ -1,6 +1,6 @@
 {
   "name": "dsh-writing-preset",
-  "version": "0.3.0-rc.4.1",
+  "version": "0.3.0-rc.5.0",
   "private": true,
   "type": "module",
   "description": "A clean-context general writing agent preset for DeepSeek Harness with subagent collaboration",
@@ -21,7 +21,7 @@
     "writing"
   ],
   "engines": {
-    "dsh": "0.3.0-rc.4"
+    "dsh": ">=0.3.0-rc.3 <=0.3.0"
   },
   "exports": {
     "./context-policy.js": "./context-policy.js"

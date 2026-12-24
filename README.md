@@ -2,10 +2,12 @@
 
 DeepSeek Harness（DSH）的「写作」预设：干净上下文的通用写作，直接写文件，可按需委派子智能体协作。
 
-- 当前版本：**0.3.0-rc.4.1**（尚未发布）
-- 要求的 DSH 版本：**0.3.0-rc.4**（`engines.dsh` 精确匹配；其它版本未测试，会被拒绝）
-- 版本约定：插件版本跟随所支持的 DSH 版本，尾部 `.N` 是内部小版本，例如 `0.3.0-rc.4.1`
+- 当前版本：**0.3.0-rc.5.0**（尚未发布）
+- 兼容范围：**DSH 0.3.0-rc.3 至 0.3.0 正式版**（含两端），不含 0.3.1 的预发布版或更高版本。
+- 版本约定：插件版本以本次对照的 DSH 版本为基准，尾部 `.N` 是插件修订号。安装时以 [package.json](package.json) 的 `engines.dsh` 为准，不要求版本号一一对应。
 - 许可：[MIT](LICENSE)
+
+最低版本是 rc.3，因为 DSH 从这一版才[支持原生工具白名单 `allow`](https://github.com/deepseek-ai/deepseek-harness/commit/779d074908a77b42f2c0a43a4be965ced360771b)。更早的版本不会按这份名单限制工具，写作会话可能获得额外的宿主工具。
 
 ## 它提供什么
 
@@ -62,7 +64,9 @@ Web 界面：**插件 → 添加插件 → 本地目录**，选择本仓库目�
 node --test
 ```
 
-`node --test` 覆盖 `context-policy.js` 的单元行为，不能替代真实会话检查。在 DSH 0.3.0-rc.4 上重启或重新加载后新建「写作」会话，预期核对：
+已对照 DSH 0.3.0-rc.3、rc.4 和 rc.5 的源码，预设依赖的工具白名单、上下文、文件和委派接口在这三版间没有变化。后续 RC 和正式版在声明范围内，尚未逐版验证。
+
+`node --test` 覆盖 `context-policy.js` 的单元行为，不能替代真实会话检查。在目标 DSH 版本上重启或重新加载后新建「写作」会话，核对以下行为：
 
 - 默认工具为 14 个，没有 `workflow`、`interrupt_agent`、`skill` 或 MCP 工具（含 Anysearch）；根会话打开 Team mode 后出现 `team_task_*`，共 18 个，关闭后回落。
 - 提示中不出现官方连接器的 `*:cli` 提示和 Timeline 的 `timeline:state`、`timeline:maintenance`、`timeline-priority`；工作目录等必需上下文仍在；团队、子代或深度提醒只在对应条件出现。
@@ -74,7 +78,7 @@ node --test
 - `cordis.patch.yml` — `writing` 预设声明：persona、工具白名单、文件策略、压缩、委派工具组、上下文策略。
 - `context-policy.js` — 作用域内的上下文遮蔽、`timeline-priority` 过滤、`WRITING.md` 读取与按需协作提醒。
 - `test/context-policy.test.js` — `context-policy.js` 的 Node 内置测试。
-- `package.json` — bundle manifest；`engines.dsh` 只声明 `0.3.0-rc.4`。
+- `package.json` — bundle 清单，包含插件版本和 `engines.dsh` 兼容范围。
 - `LICENSE` — MIT。
 
 ## License
